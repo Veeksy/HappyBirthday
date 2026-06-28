@@ -19,6 +19,7 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
+            overflow-x: hidden;
         }
 
         /* Анимированный фон с частицами */
@@ -86,6 +87,7 @@
             position: absolute;
             font-size: 60px;
             animation: bounce 2s ease-in-out infinite;
+            z-index: 2;
         }
 
         .balloon-left {
@@ -127,6 +129,7 @@
             animation: gradientShift 4s ease infinite;
             margin-bottom: 10px;
             font-weight: 900;
+            line-height: 1.2;
         }
 
         @keyframes gradientShift {
@@ -203,56 +206,176 @@
         /* Кнопка-сюрприз */
         .surprise-btn {
             display: inline-block;
-            padding: 15px 40px;
+            padding: 18px 50px;
             font-size: 1.3em;
             font-weight: 700;
             color: white;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ff6b6b, #ff9ff3);
             border: none;
             border-radius: 50px;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 8px 25px rgba(118, 75, 162, 0.4);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.5);
             text-decoration: none;
             letter-spacing: 1px;
+            position: relative;
+            z-index: 10;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
 
         .surprise-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 35px rgba(118, 75, 162, 0.5);
-            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 107, 107, 0.6);
+            animation: none;
         }
 
         .surprise-btn:active {
-            transform: translateY(0);
+            transform: translateY(0) scale(0.98);
         }
 
-        .confetti {
-            position: absolute;
-            width: 100%;
-            height: 100%;
+        /* Конфетти-канвас */
+        #confettiCanvas {
+            position: fixed;
             top: 0;
             left: 0;
+            width: 100%;
+            height: 100%;
             pointer-events: none;
-            z-index: 0;
+            z-index: 100;
         }
 
-        @media (max-width: 600px) {
-            .memes-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 15px;
+        /* Контейнер для летящих шаров */
+        .flying-balloons-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        .flying-balloon {
+            position: absolute;
+            font-size: 50px;
+            animation: flyUp 4s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes flyUp {
+            0% {
+                transform: translateY(0) scale(0) rotate(0deg);
+                opacity: 1;
             }
-            h1 {
-                font-size: 2em;
+            20% {
+                transform: translateY(-10vh) scale(1) rotate(10deg);
+                opacity: 1;
             }
+            100% {
+                transform: translateY(-110vh) scale(0.5) rotate(-20deg);
+                opacity: 0;
+            }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
             .container {
                 padding: 30px 20px;
+                border-radius: 25px;
+                margin: 10px;
+            }
+            h1 {
+                font-size: 2.2em;
+            }
+            .subtitle {
+                font-size: 1.2em;
+            }
+            .message {
+                font-size: 1em;
+                padding: 18px;
+            }
+            .memes-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
             }
             .balloon {
                 font-size: 40px;
             }
-            .balloon-left { left: -10px; top: -20px; }
-            .balloon-right { right: -10px; top: -30px; }
+            .balloon-left {
+                left: -10px;
+                top: -30px;
+            }
+            .balloon-right {
+                right: -10px;
+                top: -35px;
+            }
+            .cake-icon {
+                font-size: 60px;
+            }
+            .surprise-btn {
+                padding: 16px 40px;
+                font-size: 1.1em;
+                width: 100%;
+                max-width: 300px;
+            }
+            .flying-balloon {
+                font-size: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+                border-radius: 20px;
+            }
+            h1 {
+                font-size: 1.7em;
+            }
+            .subtitle {
+                font-size: 1em;
+            }
+            .message {
+                font-size: 0.9em;
+                padding: 15px;
+                line-height: 1.6;
+            }
+            .memes-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .meme-slot {
+                border-radius: 15px;
+                border-width: 2px;
+            }
+            .balloon {
+                font-size: 30px;
+            }
+            .balloon-left {
+                left: -5px;
+                top: -20px;
+            }
+            .balloon-right {
+                right: -5px;
+                top: -25px;
+            }
+            .cake-icon {
+                font-size: 50px;
+                margin-bottom: 10px;
+            }
+            .surprise-btn {
+                padding: 14px 30px;
+                font-size: 1em;
+                width: 90%;
+                max-width: none;
+            }
+            .flying-balloon {
+                font-size: 35px;
+            }
         }
     </style>
 </head>
@@ -261,8 +384,11 @@
     <!-- Анимированные частицы -->
     <div class="particles" id="particles"></div>
 
+    <!-- Контейнер для летящих шаров -->
+    <div class="flying-balloons-container" id="flyingBalloonsContainer"></div>
+
     <div class="container">
-        <!-- Шарики -->
+        <!-- Шарики по бокам -->
         <div class="balloon balloon-left">🎈</div>
         <div class="balloon balloon-right">🎈</div>
 
@@ -284,19 +410,19 @@
 
         <!-- СЛОТЫ ДЛЯ МЕМОВ - ЗАМЕНИ НА СВОИ КАРТИНКИ -->
         <div class="memes-grid">
-            <!-- Слот 1: Замени src на свою картинку -->
+            <!-- Слот 1 -->
             <div class="meme-slot">
                 <img src="https://i.pinimg.com/736x/39/27/ff/3927ffe3bd27e00ab00f545b9f3ccc13.jpg" alt="Мем 1" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                 <span class="placeholder-text" style="display:none;">🎀<br>Твой мем</span>
             </div>
 
-            <!-- Слот 2: Замени src на свою картинку -->
+            <!-- Слот 2 -->
             <div class="meme-slot">
                 <img src="https://i.pinimg.com/736x/a9/25/3a/a9253aaec182dbd4691538c1bc83bbeb.jpg" alt="Мем 2" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                 <span class="placeholder-text" style="display:none;">🌟<br>Твой мем</span>
             </div>
 
-            <!-- Слот 3: Замени src на свою картинку -->
+            <!-- Слот 3 -->
             <div class="meme-slot">
                 <img src="https://i.pinimg.com/736x/de/43/10/de43109c217d13ca64beb19aabad1e90.jpg" alt="Мем 3" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                 <span class="placeholder-text" style="display:none;">💎<br>Твой мем</span>
@@ -304,11 +430,11 @@
         </div>
 
         <!-- Кнопка -->
-        <a href="#" class="surprise-btn" onclick="launchConfetti(); return false;">🎉 СЮРПРИЗ! 🎉</a>
+        <a href="#" class="surprise-btn" id="surpriseBtn">🎉 СЮРПРИЗ! 🎉</a>
     </div>
 
-    <!-- Конфетти -->
-    <canvas id="confettiCanvas" class="confetti"></canvas>
+    <!-- Конфетти-канвас -->
+    <canvas id="confettiCanvas"></canvas>
 
     <script>
         // Анимация частиц фона
@@ -325,11 +451,12 @@
             particlesContainer.appendChild(particle);
         }
 
-        // Конфетти-пушка при нажатии на кнопку
+        // === КОНФЕТТИ ===
         const canvas = document.getElementById('confettiCanvas');
         const ctx = canvas.getContext('2d');
         let confettiPieces = [];
         let animationId;
+        let canvasEnabled = false;
 
         function resizeCanvas() {
             canvas.width = window.innerWidth;
@@ -338,60 +465,124 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        function launchConfetti() {
-            confettiPieces = [];
-            const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43'];
+        function spawnConfettiBurst() {
+            const colors = [
+                '#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3',
+                '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43',
+                '#ff4757', '#ff6348', '#eccc68', '#a29bfe'
+            ];
 
-            for (let i = 0; i < 200; i++) {
+            // Много конфетти!
+            for (let i = 0; i < 500; i++) {
                 confettiPieces.push({
-                    x: canvas.width / 2 + (Math.random() - 0.5) * 300,
-                    y: canvas.height / 2 - 100,
-                    w: Math.random() * 12 + 6,
-                    h: Math.random() * 8 + 4,
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height * 0.5 - canvas.height * 0.3,
+                    w: Math.random() * 14 + 5,
+                    h: Math.random() * 10 + 3,
                     color: colors[Math.floor(Math.random() * colors.length)],
-                    vx: (Math.random() - 0.5) * 14,
-                    vy: (Math.random() - 1.5) * 10 - 5,
+                    vx: (Math.random() - 0.5) * 20,
+                    vy: Math.random() * 15 + 5,
                     rotation: Math.random() * 360,
-                    rotationSpeed: (Math.random() - 0.5) * 15,
+                    rotationSpeed: (Math.random() - 0.5) * 20,
                     opacity: 1,
-                    gravity: 0.15,
+                    gravity: 0.12 + Math.random() * 0.1,
                 });
-            }
-
-            if (!animationId) {
-                animateConfetti();
             }
         }
 
         function animateConfetti() {
+            if (!canvasEnabled) {
+                animationId = null;
+                return;
+            }
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             let hasPieces = false;
 
-            confettiPieces.forEach(p => {
+            for (let i = confettiPieces.length - 1; i >= 0; i--) {
+                const p = confettiPieces[i];
                 p.x += p.vx;
-                p.y += p.vy;
                 p.vy += p.gravity;
+                p.y += p.vy;
                 p.rotation += p.rotationSpeed;
-                p.opacity -= 0.003;
-                if (p.opacity <= 0) return;
+                p.opacity -= 0.002;
+                p.vx *= 0.999;
+
+                if (p.opacity <= 0 || p.y > canvas.height + 100) {
+                    confettiPieces.splice(i, 1);
+                    continue;
+                }
                 hasPieces = true;
 
                 ctx.save();
                 ctx.translate(p.x, p.y);
                 ctx.rotate(p.rotation * Math.PI / 180);
-                ctx.globalAlpha = p.opacity;
+                ctx.globalAlpha = Math.max(0, p.opacity);
                 ctx.fillStyle = p.color;
-                ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
                 ctx.restore();
-            });
+            }
 
             if (hasPieces) {
                 animationId = requestAnimationFrame(animateConfetti);
             } else {
                 animationId = null;
+                canvasEnabled = false;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
             }
         }
+
+        function launchConfetti() {
+            confettiPieces = [];
+            canvasEnabled = true;
+            spawnConfettiBurst();
+            // Запускаем несколько волн
+            setTimeout(() => spawnConfettiBurst(), 300);
+            setTimeout(() => spawnConfettiBurst(), 600);
+            if (!animationId) {
+                animateConfetti();
+            }
+        }
+
+        // === ЛЕТЯЩИЕ ШАРЫ ===
+        const balloonsContainer = document.getElementById('flyingBalloonsContainer');
+        const balloonEmojis = ['🎈', '🎈', '🎈', '💜', '💖', '🎀', '✨', '🌸', '🎉', '🎊'];
+
+        function spawnFlyingBalloon() {
+            const balloon = document.createElement('span');
+            balloon.classList.add('flying-balloon');
+            balloon.textContent = balloonEmojis[Math.floor(Math.random() * balloonEmojis.length)];
+            balloon.style.left = Math.random() * 100 + '%';
+            balloon.style.bottom = '0px';
+            balloon.style.fontSize = (Math.random() * 40 + 30) + 'px';
+            balloon.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            balloon.style.animationDelay = '0s';
+            balloonsContainer.appendChild(balloon);
+
+            balloon.addEventListener('animationend', () => {
+                balloon.remove();
+            });
+        }
+
+        function launchBalloons(count = 15) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => spawnFlyingBalloon(), i * 150);
+            }
+        }
+
+        // === ОБРАБОТЧИК КНОПКИ ===
+        const surpriseBtn = document.getElementById('surpriseBtn');
+        surpriseBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            launchConfetti();
+            launchBalloons(20);
+        });
+
+        // Лёгкая очистка контекста при ресайзе
+        window.addEventListener('resize', () => {
+            if (canvasEnabled) {
+                resizeCanvas();
+            }
+        });
     </script>
 </body>
 </html>
